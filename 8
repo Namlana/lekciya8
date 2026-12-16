@@ -1,0 +1,1007 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Интерактивный конспект: веб-разработка, карьера и компоненты.">
+<title>Лекция 08 · Профессия веб-разработчика</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--ink:#070b16;--ink2:#0b1122;--surface:#101a31;--surface2:#16223d;
+--line:#26375c;--line2:#33487a;
+--cyan:#00e5ff;--blue:#4d7cff;--magenta:#ff2d95;--lime:#a3ff12;--amber:#ffb020;
+--red:#ff4757;--green:#2ee59d;
+--text:#eef3ff;--muted:#9aa7c7;--dim:#6c7a9e;
+--grad:linear-gradient(120deg,var(--cyan),var(--blue) 38%,var(--magenta) 72%,var(--amber));
+--nav-h:76px;
+--mono:"JetBrains Mono","Fira Code",Consolas,monospace;
+--sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 18px)}
+body{font-family:var(--sans);background:var(--ink);color:var(--text);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--magenta);color:#fff}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{background:var(--ink2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--blue),var(--magenta));border-radius:99px;border:3px solid var(--ink2)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--cyan),var(--magenta))}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+@keyframes tin{to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.bg::before{content:"";position:absolute;inset:0;background:
+radial-gradient(60% 50% at 12% 8%,rgba(0,229,255,.16),transparent 60%),
+radial-gradient(50% 45% at 88% 18%,rgba(255,45,149,.14),transparent 60%),
+radial-gradient(55% 55% at 50% 92%,rgba(163,255,18,.10),transparent 62%),
+linear-gradient(180deg,var(--ink),var(--ink2) 55%,var(--ink))}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 22s ease-in-out infinite alternate}
+.blob.b1{width:520px;height:520px;left:-140px;top:6%;background:radial-gradient(circle,rgba(0,229,255,.5),transparent 68%)}
+.blob.b2{width:460px;height:460px;right:-120px;top:24%;background:radial-gradient(circle,rgba(255,45,149,.45),transparent 68%);animation-delay:-7s}
+.blob.b3{width:560px;height:560px;left:32%;bottom:-220px;background:radial-gradient(circle,rgba(77,124,255,.42),transparent 68%);animation-delay:-13s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(60px,-46px,0) scale(1.12)}}
+.grain{position:fixed;inset:0;z-index:-1;opacity:.055;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E")}
+.particles{position:absolute;inset:0}
+.particle{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--cyan);opacity:.5;animation:float linear infinite}
+@keyframes float{from{transform:translateY(105vh) scale(.6)}to{transform:translateY(-12vh) scale(1.1)}}
+
+/* Навигация */
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:100;display:flex;align-items:center;gap:22px;padding:0 clamp(16px,4vw,44px);background:rgba(7,11,22,.72);backdrop-filter:blur(18px);border-bottom:1px solid rgba(51,72,122,.55)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;flex:0 0 auto}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-weight:900;color:#06101c;box-shadow:0 0 26px rgba(0,229,255,.35)}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-text b{font-size:.95rem;letter-spacing:.04em}
+.brand-text span{font-size:.72rem;color:var(--muted)}
+.nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav-links a{text-decoration:none;font-size:.86rem;color:var(--muted);padding:9px 13px;border-radius:99px;transition:.2s;white-space:nowrap;border:1px solid transparent}
+.nav-links a:hover{color:var(--text);background:rgba(77,124,255,.14)}
+.nav-links a.active{color:#06101c;background:var(--grad);font-weight:700;border-color:transparent}
+.nav-cta{margin-left:8px;padding:10px 16px;border-radius:99px;border:none;font-weight:800;font-size:.84rem;background:linear-gradient(120deg,var(--lime),var(--cyan));color:#06101c;text-decoration:none;box-shadow:0 0 24px rgba(163,255,18,.25)}
+.progress-line{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--grad);box-shadow:0 0 12px var(--cyan)}
+.menu-btn{display:none;margin-left:auto;background:rgba(22,34,61,.9);border:1px solid var(--line2);border-radius:12px;width:44px;height:44px}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:20px;height:2px;background:var(--text);margin:0 auto;position:relative;transition:.25s}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+.menu-btn[aria-expanded="true"] span{background:transparent}
+.menu-btn[aria-expanded="true"] span::before{transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span::after{transform:translateY(-6px) rotate(-45deg)}
+
+main{padding-top:var(--nav-h)}
+.wrap{width:min(1180px,calc(100% - 36px));margin:0 auto}
+section{padding:clamp(64px,9vw,116px) 0;position:relative;border-bottom:1px dashed var(--line)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+.eyebrow::before{content:"";width:26px;height:2px;background:var(--grad);border-radius:2px}
+h1,h2,h3{line-height:1.12;letter-spacing:-.025em;font-weight:800}
+h1{font-size:clamp(2.5rem,6.4vw,5.1rem);font-weight:900;color:#fff}
+h2{font-size:clamp(1.9rem,4vw,3rem);margin-bottom:14px;color:#fff}
+h3{font-size:1.18rem}
+.lead{font-size:clamp(1.02rem,1.6vw,1.2rem);color:var(--muted);max-width:760px}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* HERO */
+.hero{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;padding-top:34px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:46px;align-items:center}
+.hero h1{margin-bottom:22px}
+.hero .lead{font-size:clamp(1.05rem,1.8vw,1.28rem);margin-bottom:30px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 24px;border-radius:14px;border:1px solid transparent;font-weight:750;text-decoration:none;transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--grad);color:#06101c;box-shadow:0 10px 34px rgba(0,229,255,.24)}
+.btn-ghost{background:rgba(22,34,61,.7);border-color:var(--line2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.12)}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:rgba(16,26,49,.72);border:1px solid var(--line);border-radius:16px;padding:14px 18px;min-width:132px}
+.stat b{display:block;font-size:1.5rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:.8rem;color:var(--muted)}
+
+/* Секции */
+.spec-layout{display:grid;grid-template-columns:280px 1fr;gap:30px;align-items:start}
+.spec-list{display:flex;flex-direction:column;gap:8px}
+.spec-item{display:flex;align-items:center;gap:12px;padding:10px 15px;background:var(--surface);border:1px solid var(--line);cursor:pointer;text-align:left;transition:0.1s;border-radius:8px}
+.spec-item:hover{border-color:var(--cyan)}
+.spec-item.active{border-color:var(--cyan);background:rgba(0,229,255,0.1);color:var(--cyan)}
+.spec-num{font-family:var(--mono);font-size:0.8rem;color:var(--dim)}
+.spec-item.active .spec-num{color:var(--cyan)}
+.spec-title{font-size:0.9rem;font-weight:600}
+.spec-detail{padding:30px;background:var(--surface);border:1px solid var(--line);min-height:400px;border-radius:16px}
+.spec-detail h3{font-size:1.5rem;color:#fff;margin-bottom:15px}
+.spec-detail p{color:var(--muted);margin-bottom:25px;font-size:0.95rem}
+.skill-tags{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+.tag{padding:4px 8px;border:1px solid var(--line2);font-family:var(--mono);font-size:0.75rem;color:var(--cyan);border-radius:4px}
+.metrics{display:flex;flex-direction:column;gap:15px;margin-bottom:30px}
+.metric{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:0.85rem;color:var(--muted)}
+.ascii-bar{font-family:var(--mono);letter-spacing:2px;}
+.meta-row{display:flex;gap:20px;border-top:1px dashed var(--line);padding-top:20px}
+.meta-box{font-size:0.8rem;font-family:var(--mono)}
+.meta-box span{display:block;color:var(--dim);margin-bottom:4px}
+.meta-box b{color:var(--text);font-size:0.9rem}
+
+/* Лекции */
+.lecture-list{display:flex;flex-direction:column;gap:12px}
+.lecture-card{background:var(--surface);border:1px solid var(--line);transition:0.2s;border-radius:12px;overflow:hidden}
+.lecture-header{padding:15px 20px;display:flex;align-items:center;gap:15px;cursor:pointer}
+.lecture-header:hover{background:rgba(255,255,255,0.02)}
+.lec-num{color:var(--dim);font-family:var(--mono);font-size:0.8rem}
+.lec-title{font-weight:600;font-size:1rem;flex:1;color:#fff}
+.lec-date{color:var(--muted);font-family:var(--mono);font-size:0.8rem}
+.lec-status{color:var(--cyan);font-family:var(--mono);font-size:0.8rem}
+.lecture-body{max-height:0;overflow:hidden;transition:max-height 0.3s ease;background:var(--ink2);border-top:0 solid var(--line)}
+.lecture-card.open .lecture-body{max-height:1200px;border-top:1px solid var(--line)}
+.lec-content{padding:20px 20px 20px 50px;font-size:0.9rem;color:var(--muted);line-height:1.8}
+.lec-content p{margin-bottom:15px}
+.lec-content code{background:var(--surface);color:var(--amber);padding:2px 6px;font-family:var(--mono);font-size:0.85rem;border-radius:4px}
+.lec-content pre{background:var(--surface);padding:15px;border:1px solid var(--line);margin:15px 0;overflow-x:auto;color:var(--text);font-family:var(--mono);font-size:0.85rem;border-radius:8px}
+.lec-content ul{list-style:none;margin-bottom:20px}
+.lec-content li::before{content:"> ";color:var(--lime);font-family:var(--mono)}
+.lec-formula{display:inline-block;background:rgba(163,255,18,0.1);color:var(--lime);padding:8px 12px;border:1px solid rgba(163,255,18,0.2);font-family:var(--mono);font-size:0.85rem;margin-bottom:15px;border-radius:6px}
+
+/* Песочница */
+.sandbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.code-panel{background:var(--ink2);border:1px solid var(--line);display:flex;flex-direction:column;height:100%;border-radius:12px;overflow:hidden}
+.panel-header{padding:10px 15px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:0.8rem;color:var(--dim)}
+.code-out{padding:15px;font-family:var(--mono);font-size:0.8rem;color:var(--cyan);white-space:pre-wrap;overflow-y:auto;flex:1;min-height:250px}
+.sandbox-controls{background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:12px}
+.demo-stage{min-height:200px;display:flex;align-items:center;justify-content:center;background:var(--ink2);border:1px dashed var(--line2);margin-bottom:20px;padding:20px;border-radius:8px}
+.demo-card{background:var(--ink);border:1px solid var(--line);padding:20px;width:100%;max-width:300px;transition:none}
+.demo-card h4{color:#fff;margin-bottom:8px;font-size:1.1rem;}
+.demo-card p{color:var(--muted);font-size:0.85rem}
+.demo-badge{display:inline-block;font-family:var(--mono);font-size:0.7rem;padding:2px 6px;margin-bottom:10px;border:1px solid var(--line);text-transform:uppercase;border-radius:4px}
+.term-tabs{display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.term-tab{padding:6px 12px;border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:0.8rem;cursor:pointer;transition:0.1s;border-radius:6px}
+.term-tab:hover{border-color:var(--text);color:var(--text)}
+.term-tab.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,0.1)}
+.ctrl-group{margin-bottom:15px}
+.ctrl-label{display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted);margin-bottom:8px;font-family:var(--mono)}
+.ctrl-input{display:flex;align-items:center;gap:10px;background:var(--ink);border:1px solid var(--line);padding:5px;border-radius:6px}
+.ctrl-input button{width:30px;height:30px;background:var(--line);color:#fff;font-weight:bold;border-radius:4px;font-family:var(--mono);border:none}
+.ctrl-input button:hover{background:var(--cyan);color:var(--ink)}
+.ctrl-input input{flex:1;text-align:center;color:var(--cyan);font-family:var(--mono);font-size:1rem}
+.color-row{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+.color-row input[type="text"]{flex:1;background:var(--ink);border:1px solid var(--line);padding:8px;color:var(--cyan);font-family:var(--mono);text-align:center;text-transform:uppercase;border-radius:6px}
+.color-row input[type="text"]:focus{border-color:var(--cyan)}
+
+/* Путь запроса */
+.flow-steps{display:flex;gap:10px;margin-bottom:30px;overflow-x:auto;padding-bottom:10px}
+.flow-step{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--line);padding:15px;cursor:pointer;text-align:center;transition:0.1s;border-radius:10px}
+.flow-step:hover{border-color:var(--cyan)}
+.flow-step.active{border-color:var(--cyan);background:rgba(0,229,255,0.05);color:var(--cyan)}
+.flow-num{display:block;font-family:var(--mono);font-size:0.8rem;color:var(--dim);margin-bottom:8px}
+.flow-step.active .flow-num{color:var(--cyan)}
+.flow-title{display:block;font-weight:600;font-size:1rem;margin-bottom:4px;color:#fff}
+.flow-detail{background:var(--surface);border:1px solid var(--line);padding:25px;border-radius:12px}
+.flow-detail h3{color:#fff;margin-bottom:15px}
+.flow-detail p{color:var(--muted);margin-bottom:15px}
+.flow-code{background:var(--ink);padding:15px;border:1px solid var(--line);color:var(--lime);font-family:var(--mono);font-size:0.85rem;overflow-x:auto;border-radius:8px}
+
+/* Карьера */
+.ladder{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap}
+.rung{flex:1;min-width:140px;background:var(--surface);border:1px solid var(--line);padding:15px;cursor:pointer;transition:0.1s;text-align:center;border-radius:10px}
+.rung:hover{border-color:var(--cyan)}
+.rung.active{border-color:var(--cyan);background:rgba(0,229,255,0.1);color:var(--cyan)}
+.rung .lvl{display:block;font-family:var(--mono);font-size:0.75rem;color:var(--dim);margin-bottom:5px}
+.rung.active .lvl{color:var(--cyan)}
+.rung b{display:block;font-size:1rem;color:#fff;margin-bottom:5px}
+.rung.active b{color:var(--cyan)}
+.rung small{color:var(--muted);font-size:0.75rem}
+.career-detail{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.career-info{background:var(--surface);border:1px solid var(--line);padding:25px;border-radius:12px}
+.career-info ul{list-style:none;margin-top:15px}
+.career-info li{margin-bottom:10px;font-size:0.9rem;color:var(--muted)}
+.career-info li::before{content:"> ";color:var(--lime);font-family:var(--mono)}
+.salary{background:var(--surface);border:1px solid var(--line);padding:25px;display:flex;flex-direction:column;justify-content:center;border-radius:12px}
+.salary h4{font-family:var(--mono);font-size:0.8rem;color:var(--dim);text-transform:uppercase;margin-bottom:15px}
+.salary-value{font-size:1.8rem;color:var(--amber);font-weight:800;margin-top:15px}
+
+/* Портфолио */
+.portfolio-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.idea-box{background:var(--surface);border:1px solid var(--line);padding:25px;border-radius:12px}
+.badge{display:inline-block;padding:2px 8px;border:1px solid var(--lime);color:var(--lime);font-family:var(--mono);font-size:0.7rem;margin-bottom:15px;border-radius:4px}
+.idea-box h3{color:#fff;margin-bottom:15px}
+.idea-box p{color:var(--muted);margin-bottom:20px;min-height:60px}
+.checklist{display:flex;flex-direction:column;gap:10px}
+.check-item{display:flex;gap:10px;align-items:flex-start;background:var(--ink);border:1px solid var(--line);padding:12px;cursor:pointer;border-radius:8px}
+.check-item:hover{border-color:var(--line2)}
+.check-box{font-family:var(--mono);color:var(--muted);font-weight:bold}
+.check-item.done .check-box{color:var(--lime)}
+.check-item.done .check-text{text-decoration:line-through;color:var(--dim)}
+.check-text b{display:block;color:var(--text);font-size:0.9rem;margin-bottom:2px}
+.check-text span{display:block;color:var(--muted);font-size:0.75rem}
+
+/* Тест */
+.quiz-container{max-width:800px;margin:0 auto}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-family:var(--mono);font-size:0.85rem;color:var(--muted)}
+.quiz-bar{font-family:var(--mono);color:var(--lime);letter-spacing:2px}
+.quiz-card{background:var(--surface);border:1px solid var(--line);padding:30px;min-height:350px;display:flex;flex-direction:column;border-radius:16px}
+.quiz-q{font-weight:600;font-size:1.2rem;color:#fff;margin-bottom:25px;line-height:1.4}
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.quiz-opt{display:flex;gap:10px;background:var(--ink);border:1px solid var(--line);padding:15px;cursor:pointer;text-align:left;transition:0.1s;font-size:0.95rem;border-radius:8px}
+.quiz-opt:hover{border-color:var(--cyan)}
+.quiz-opt .key{color:var(--cyan);font-family:var(--mono);font-weight:bold}
+.quiz-opt.correct{border-color:var(--green);background:rgba(46,229,157,0.1)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(255,71,87,0.1)}
+.quiz-explain{margin-top:auto;padding:15px;background:var(--ink);border:1px solid var(--line);font-size:0.9rem;color:var(--muted);display:none;border-radius:8px}
+.quiz-actions{display:flex;justify-content:space-between;margin-top:20px}
+
+/* План */
+.plan-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:30px}
+.plan-col{background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:12px}
+.plan-col h3{color:#fff;margin-bottom:15px;font-size:1rem;border-bottom:1px dashed var(--line);padding-bottom:10px}
+.plan-task{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:0.85rem;cursor:pointer}
+.plan-task .box{font-family:var(--mono);color:var(--muted)}
+.plan-task.done .box{color:var(--lime)}
+.plan-task.done .text{text-decoration:line-through;color:var(--dim)}
+.plan-summary{background:var(--surface);border:1px solid var(--line);padding:25px;display:flex;justify-content:space-between;align-items:center;border-radius:12px}
+.plan-pct{font-size:2rem;color:var(--cyan);font-weight:900}
+
+/* Кнопки */
+.btn-primary{background:var(--grad);color:#06101c;border:none;}
+.mini-btn{padding:5px 10px;background:var(--ink);border:1px solid var(--line);color:var(--text);cursor:pointer;border-radius:4px;font-family:var(--mono);font-size:0.8rem;}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+footer{border-top:1px solid var(--line);padding:30px 0;background:var(--ink)}
+.footer-grid{display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;color:var(--muted)}
+.footer-links a{margin-left:20px;color:var(--cyan);text-decoration:none}
+
+/* Toast */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--cyan);color:var(--cyan);padding:10px 20px;font-size:0.9rem;opacity:0;visibility:hidden;transition:0.3s;z-index:1000;border-radius:8px;}
+.toast.show{opacity:1;visibility:visible}
+
+@media(max-width: 900px) {
+  .hero-grid, .spec-layout, .sandbox-grid, .career-detail, .portfolio-grid, .plan-grid { grid-template-columns: 1fr; }
+  .nav-links{display:none}
+  .menu-btn{display:grid;place-items:center}
+  .flow-steps, .ladder{flex-direction:column}
+  .flow-step, .rung{min-width:100%}
+  .plan-summary{flex-direction:column;gap:20px;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="particles" id="particles"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+<a class="brand" href="#hero" aria-label="Конспект, на главную">
+<span class="brand-mark">✦</span>
+<span class="brand-text"><b>WEB ATLAS</b><span>Интерактивный конспект</span></span>
+</a>
+<button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks" aria-label="Открыть меню"><span></span></button>
+<nav class="nav-links" id="navLinks" aria-label="Разделы конспекта">
+<a href="#map">Роли</a>
+<a href="#lectures">Лекции</a>
+<a href="#sandbox">Песочница</a>
+<a href="#flow">Запрос</a>
+<a href="#career">Рост</a>
+<a href="#quiz">Тест</a>
+<a class="nav-cta" href="#plan">План 90 дней</a>
+</nav>
+<div class="progress-line" id="progressLine"></div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="hero">
+<div class="wrap hero-grid">
+<div>
+<span class="eyebrow">Лекция 08 · Финальный модуль</span>
+<h1>Кем стать в <span class="grad-text">веб-разработке</span> и как туда добраться</h1>
+<p class="lead">Вы уже умеете верстать, оживлять интерфейс, публиковать сайты и работать с API. Теперь разберёмся, как эти навыки складываются в профессию: какие бывают роли, зачем нужны фреймворки, что знать о бэкенде и как выстроить рост от Junior к Senior.</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#lectures">Начать лекции <span aria-hidden="true">→</span></a>
+<a class="btn btn-ghost" href="#quiz">Проверить знания</a>
+</div>
+<div class="hero-stats">
+<div class="stat"><b>6</b><span>направлений роста</span></div>
+<div class="stat"><b>4</b><span>уровня карьеры</span></div>
+<div class="stat"><b>90</b><span>дней до портфолио</span></div>
+</div>
+</div>
+<div style="background:linear-gradient(160deg,rgba(22,34,61,.92),rgba(11,17,34,.94));border:1px solid var(--line2);border-radius:24px;padding:26px;box-shadow:var(--shadow);position:relative;overflow:hidden;">
+  <div style="position:absolute;inset:0;background:radial-gradient(80% 60% at 90% 0%,rgba(255,45,149,.16),transparent 60%);pointer-events:none;"></div>
+
+  <div style="background:#060a14;border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;">
+    <div style="display:flex;align-items:center;gap:7px;padding:11px 14px;background:rgba(22,34,61,.8);border-bottom:1px solid var(--line);">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--red);"></div>
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--amber);"></div>
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--green);"></div>
+      <span style="margin-left:8px;font-family:var(--mono);font-size:.74rem;color:var(--dim);">web-path.js</span>
+    </div>
+
+    <div style="padding:18px;font-family:var(--mono);font-size:.82rem;line-height:1.85;color:#cfe0ff;min-height:250px;">
+      <div style="opacity:0;transform:translateY(6px);animation:tin .4s forwards .2s;"><span style="color:var(--dim);">// путь от адреса до пикселя</span></div>
+      <div style="opacity:0;transform:translateY(6px);animation:tin .4s forwards .45s;"><span style="color:var(--magenta);">const</span> <span style="color:var(--cyan);">web</span> = {</div>
+      <div style="opacity:0;transform:translateY(6px);animation:tin .4s forwards .7s;">&nbsp;&nbsp;dns: <span style="color:var(--lime);">'имя → IP'</span>,</div>
+      <div style="opacity:0;transform:translateY(6px);animation:tin .4s forwards .95s;">&nbsp;&nbsp;request: <span style="color:var(--lime);">'GET /'</span>,</div>
+      <div style="opacity:0;transform:translateY(6px);animation:tin .4s forwards 1.2s;">&nbsp;&nbsp;render: [<span style="color:var(--lime);">'DOM'</span>, <span style="color:var(--lime);">'CSSOM'</span>, <span style="color:var(--lime);">'paint'</span>],</div>
+      <div style="opacity:0;transform:translateY(6px);animation:tin .4s forwards 1.45s;">&nbsp;&nbsp;ui: <span style="color:var(--lime);">'компоненты + доступность'</span></div>
+      <div style="opacity:0;transform:translateY(6px);animation:tin .4s forwards 1.7s;">}; <span style="display:inline-block;width:8px;height:1em;background:var(--lime);vertical-align:middle;animation:blink 1s steps(2) infinite;"></span></div>
+    </div>
+  </div>
+
+  <p style="margin-top:18px;font-size:.85rem;color:var(--muted);display:flex;gap:10px;align-items:flex-start;">
+    <b style="color:var(--lime);">Главная мысль:</b> каждая технология отвечает за своё. И не забываем про клавиатуру и скринридеры.
+  </p>
+</div>
+</div>
+</section>
+
+<section id="map">
+<div class="wrap">
+<div class="section-head">
+<span class="eyebrow">// 01. РОЛИ В КОМАНДЕ</span>
+<h2>Кто чем занимается</h2>
+</div>
+<div class="spec-layout">
+<div class="spec-list" id="specList"></div>
+<div class="spec-detail" id="specDetail"></div>
+</div>
+</div>
+</section>
+
+<section id="lectures">
+<div class="wrap">
+<div class="section-head">
+<span class="eyebrow">// 02. ЛЕКЦИИ</span>
+<h2>База знаний</h2>
+</div>
+<div class="lecture-list" id="lectureList"></div>
+</div>
+</section>
+
+<section id="sandbox">
+<div class="wrap">
+<div class="section-head">
+<span class="eyebrow">// 03. ПЕСОЧНИЦА</span>
+<h2>Конструктор компонентов</h2>
+</div>
+<div class="sandbox-grid">
+<div class="code-panel">
+<div class="panel-header">
+<span>Card.jsx</span>
+<button class="mini-btn" id="copyCode">copy</button>
+</div>
+<div class="code-out" id="codeOut"></div>
+</div>
+<div class="sandbox-controls">
+<div class="demo-stage">
+<div class="demo-card" id="demoCard"></div>
+</div>
+<div class="term-tabs" id="fwTabs"></div>
+<div class="ctrl-group">
+<label class="ctrl-label">Заголовок</label>
+<input type="text" id="titleInput" value="Новый проект" style="width:100%;background:var(--ink);border:1px solid var(--line);padding:8px;color:#fff;border-radius:6px;">
+</div>
+<div class="color-row">
+<label style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);">HEX Цвет:</label>
+<input type="text" id="hexInput" value="#111111" maxlength="7">
+</div>
+<div class="ctrl-group">
+<label class="ctrl-label">Скругление <span id="radiusVal" style="color:var(--cyan);">4px</span></label>
+<div class="ctrl-input">
+<button onclick="document.getElementById('radiusRange').stepDown();document.getElementById('radiusRange').dispatchEvent(new Event('input'))">-</button>
+<input type="range" id="radiusRange" min="0" max="32" value="4" style="display:none;">
+<span style="flex:1;text-align:center;color:var(--cyan);font-family:var(--mono);" id="radiusText">4</span>
+<button onclick="document.getElementById('radiusRange').stepUp();document.getElementById('radiusRange').dispatchEvent(new Event('input'))">+</button>
+</div>
+</div>
+<div class="ctrl-group">
+<label class="ctrl-label">Отступы <span id="padVal" style="color:var(--cyan);">20px</span></label>
+<div class="ctrl-input">
+<button onclick="document.getElementById('padRange').stepDown();document.getElementById('padRange').dispatchEvent(new Event('input'))">-</button>
+<input type="range" id="padRange" min="10" max="40" value="20" style="display:none;">
+<span style="flex:1;text-align:center;color:var(--cyan);font-family:var(--mono);" id="padText">20</span>
+<button onclick="document.getElementById('padRange').stepUp();document.getElementById('padRange').dispatchEvent(new Event('input'))">+</button>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;border-top:1px dashed var(--line);padding-top:15px;">
+<label style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);cursor:pointer;" for="badgeToggle">[ ] Показать бейдж</label>
+<input type="checkbox" id="badgeToggle" checked style="accent-color:var(--cyan);">
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="flow">
+<div class="wrap">
+<div class="section-head">
+<span class="eyebrow">// 04. ПУТЬ ЗАПРОСА</span>
+<h2>От адреса до рендера</h2>
+</div>
+<div class="flow-steps" id="flowSteps"></div>
+<div class="flow-detail" id="flowDetail"></div>
+</div>
+</section>
+
+<section id="career">
+<div class="wrap">
+<div class="section-head">
+<span class="eyebrow">// 05. КАРЬЕРА</span>
+<h2>Уровни развития</h2>
+</div>
+<div class="ladder" id="ladder"></div>
+<div class="career-detail">
+<div class="career-info" id="careerCard"></div>
+<div class="salary">
+<h4>Ориентир по доходу</h4>
+<div style="font-family:var(--mono);color:var(--dim);font-size:0.8rem;letter-spacing:2px;">[start] --------- [expert]</div>
+<div style="height:4px;background:var(--line);margin:15px 0;position:relative;">
+<div id="salaryMarker" style="position:absolute;top:-4px;width:2px;height:12px;background:var(--cyan);transition:left 0.3s;"></div>
+</div>
+<div class="salary-value" id="salaryValue"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="portfolio">
+<div class="wrap">
+<div class="section-head">
+<span class="eyebrow">// 06. ПОРТФОЛИО</span>
+<h2>Проекты и качество</h2>
+</div>
+<div class="portfolio-grid">
+<div class="idea-box">
+<span class="badge">ГЕНЕРАТОР</span>
+<h3 id="ideaTitle">Дашборд привычек</h3>
+<p id="ideaDesc">Отметка прогресса, фильтры по неделям, статистика.</p>
+<div id="ideaStack" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;"></div>
+<button class="btn btn-primary" id="newIdea">./generate_idea.sh</button>
+</div>
+<div class="idea-box">
+<h3>Чек-лист</h3>
+<div class="checklist" id="portfolioChecklist"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="quiz">
+<div class="wrap quiz-container">
+<div class="section-head">
+<span class="eyebrow">// 07. ТЕСТ</span>
+<h2>Проверка знаний</h2>
+</div>
+<div class="quiz-header">
+<span id="quizCount">Вопрос 1 / 20</span>
+<span class="quiz-bar" id="quizBar">[....................]</span>
+<span id="quizScore">Верно: 0</span>
+</div>
+<div class="quiz-card" id="quizCard"></div>
+<div class="quiz-actions">
+<button class="btn btn-ghost" id="quizRestart">./restart.sh</button>
+<button class="btn btn-primary" id="quizNext" disabled>./next.sh</button>
+</div>
+</div>
+</section>
+
+<section id="plan">
+<div class="wrap">
+<div class="section-head">
+<span class="eyebrow">// 08. ПЛАН</span>
+<h2>90 дней до Junior</h2>
+</div>
+<div class="plan-grid" id="planGrid"></div>
+<div class="plan-summary">
+<div>
+<h3>Общий прогресс</h3>
+<div class="quiz-bar" id="planBar" style="font-size:1rem;margin-top:10px;">[....................]</div>
+</div>
+<div style="text-align:right;">
+<div class="plan-pct" id="planPct">0%</div>
+<div style="display:flex;gap:10px;margin-top:10px;">
+<button class="mini-btn" id="planReset">сброс</button>
+<button class="mini-btn" id="planExport">экспорт .txt</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap footer-grid">
+<div>
+<p><b>WEB ATLAS</b> v1.0</p>
+<p style="color:var(--dim);margin-top:5px;">Интерактивный конспект по веб-разработке</p>
+</div>
+<div class="footer-links">
+<a href="#hero">top</a>
+<a href="#lectures">docs</a>
+<a href="#quiz">test</a>
+</div>
+</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+
+/* particles */
+const particles=$("#particles");
+for(let i=0;i<26;i++){
+const p=document.createElement("span");
+p.className="particle";
+p.style.left=Math.random()*100+"%";
+p.style.animationDuration=(14+Math.random()*22)+"s";
+p.style.animationDelay=(-Math.random()*30)+"s";
+p.style.background=["var(--cyan)","var(--magenta)","var(--lime)","var(--blue)"][i%4];
+p.style.opacity=(.25+Math.random()*.4).toFixed(2);
+particles.appendChild(p);
+}
+
+/* toast */
+const toast=$("#toast");let toastTimer;
+function showToast(msg){
+toast.textContent=msg;toast.classList.add("show");
+clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2000);
+}
+
+/* nav */
+const menuBtn=$("#menuBtn"),navLinks=$("#navLinks"),progressLine=$("#progressLine");
+function closeMenu(){navLinks.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}
+menuBtn.addEventListener("click",()=>{
+const open=navLinks.classList.toggle("open");
+menuBtn.setAttribute("aria-expanded",String(open));
+});
+$$(".nav-links a").forEach(a=>a.addEventListener("click",closeMenu));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+
+window.addEventListener("scroll",()=>{
+const y=window.scrollY;
+const h=document.documentElement.scrollHeight-window.innerHeight;
+progressLine.style.width=(h>0?(y/h)*100:0)+"%";
+const sections=$$("main section[id]");
+const navMap=new Map($$(".nav-links a").map(a=>[a.getAttribute("href").slice(1),a]));
+let current="";
+for(const sec of sections){if(y>=sec.offsetTop-140)current=sec.id;}
+navMap.forEach((a,id)=>a.classList.toggle("active",id===current));
+});
+
+/* SPECS */
+const specs=[
+{id:"layout",num:"01",title:"Верстальщик",desc:"Превращает макет в семантичную, адаптивную и доступную вёрстку. Отвечает за кроссбраузерность и базовую оптимизацию.",skills:["HTML","CSS","Flexbox","Grid","A11y"],meta:[["Порог","Базовый"],["Фокус","Разметка"]],levels:[60,80,90]},
+{id:"frontend",num:"02",title:"Frontend-разработчик",desc:"Оживляет интерфейс: события, состояние, запросы к API, компоненты и сборка. Самый частый вход в профессию.",skills:["JavaScript","API","Components","Build","Git"],meta:[["Порог","Средний"],["Фокус","Логика"]],levels:[55,85,95]},
+{id:"react",num:"03",title:"React / Vue разработчик",desc:"Строит интерфейсы на компонентном фреймворке: состояние, роутинг, формы, работа с серверными данными.",skills:["React","State","Router","Hooks","Tests"],meta:[["Порог","Средний+"],["Фокус","Приложения"]],levels:[50,85,95]},
+{id:"a11y",num:"04",title:"Специалист по доступности",desc:"Следит, чтобы интерфейс работал с клавиатуры, скринридеров и при разных ограничениях. Проводит аудит и обучает команду.",skills:["ARIA","Keyboard","Screenreaders","Audit"],meta:[["Порог","Средний"],["Фокус","A11y"]],levels:[60,80,92]},
+{id:"perf",num:"05",title:"Performance-инженер",desc:"Ускоряет загрузку и отрисовку: оптимизирует критический путь, изображения, шрифты и метрики Core Web Vitals.",skills:["Render","Lighthouse","Cache","Images"],meta:[["Порог","Средний+"],["Фокус","Скорость"]],levels:[55,80,94]},
+{id:"lead",num:"06",title:"Тимлид / Архитектор",desc:"Отвечает за архитектуру, качество и рост команды. Принимает решения о стеке и процессах разработки.",skills:["Architecture","Review","Process","Mentoring"],meta:[["Порог","Высокий"],["Фокус","Команда"]],levels:[70,88,98]}
+];
+
+function asciiBar(val, len=10){
+  const filled = Math.round((val/100)*len);
+  const empty = len - filled;
+  return `[<span style="color:var(--cyan);">${'█'.repeat(filled)}</span><span style="color:var(--line2);">${'░'.repeat(empty)}</span>] ${val}%`;
+}
+
+function renderSpec(id){
+const s=specs.find(x=>x.id===id)||specs[0];
+$$("#specList .spec-item").forEach(b=>b.classList.toggle("active",b.dataset.id===s.id));
+$("#specDetail").innerHTML=`
+<h3>${s.title}</h3>
+<p>${s.desc}</p>
+<div class="skill-tags">${s.skills.map(k=>`<span class="tag">${k}</span>`).join("")}</div>
+<div class="metrics">
+<div class="metric"><span>BASE</span><span class="ascii-bar">${asciiBar(s.levels[0])}</span></div>
+<div class="metric"><span>PRACTICE</span><span class="ascii-bar">${asciiBar(s.levels[1])}</span></div>
+<div class="metric"><span>EXPERTISE</span><span class="ascii-bar">${asciiBar(s.levels[2])}</span></div>
+</div>
+<div class="meta-row">
+${s.meta.map(m=>`<div class="meta-box"><span>${m[0]}</span><b>${m[1]}</b></div>`).join("")}
+</div>`;
+}
+
+specs.forEach(s=>{
+const b=document.createElement("button");
+b.className="spec-item";b.dataset.id=s.id;
+b.innerHTML=`<span class="spec-num">[${s.num}]</span><span class="spec-title">${s.title}</span>`;
+b.addEventListener("click",()=>renderSpec(s.id));
+$("#specList").appendChild(b);
+});
+renderSpec("frontend");
+
+/* LECTURES */
+const lectures=[
+{date:"30.10.2026",title:"Как устроена веб-разработка",desc:"Фронтенд, бэкенд и инфраструктура; сайт vs веб-приложение; путь запроса и рендеринг.",points:["DNS → IP, HTTP-запрос, ответ","DOM + CSSOM → render → paint","Анимируем transform и opacity"],formula:"HTML + CSS + JS → DOM + CSSOM → render → layout → paint", fullText:"<p><strong>Веб-разработка</strong> делится на три большие части: <b>фронтенд</b> (то, что видит пользователь), <b>бэкенд</b> (серверная логика и базы данных) и <b>инфраструктура</b> (хостинг, домены, CI/CD).</p><p><b>Сайт</b> — это набор статических страниц. <b>Веб-приложение</b> — это интерактивная система с состоянием, которая общается с сервером через API.</p><p><b>Путь запроса:</b> Вы вводите адрес → браузер спрашивает DNS «какой IP?» → отправляет HTTP-запрос → сервер отвечает HTML → браузер строит DOM и CSSOM → объединяет в render-дерево → вычисляет layout → отрисовывает пиксели (paint).</p><p><b>Анимации:</b> для плавности анимируйте только <code>transform</code> и <code>opacity</code>.</p>"},
+{date:"09.10.2026",title:"Публикация сайта",desc:"URL, хостинг, домены и DNS, HTTPS и коды состояния; публикация и Git.",points:["DNS отвечает «какой IP у имени?»","HTTPS шифрует соединение","Git помогает обновлять сайт"],formula:"URL = протокол + домен + путь + параметры", fullText:"<p><b>URL</b> состоит из протокола (<code>https://</code>), домена (<code>example.com</code>), пути (<code>/about</code>) и параметров (<code>?id=1</code>).</p><p><b>Хостинг</b> — это сервер, где лежат файлы. <b>Домен</b> — это имя, которое вы покупаете у регистратора.</p><p><b>DNS</b> — это телефонная книга интернета. Она превращает домен в IP-адрес сервера.</p><p><b>HTTPS</b> шифрует соединение. Без него браузеры помечают сайт как «небезопасный».</p><p><b>Коды состояния:</b> 200 — успех, 301/302 — редирект, 404 — не найдено, 500 — ошибка сервера.</p>"},
+{date:"16.10.2026",title:"Данные с сервера: fetch, API, JSON",desc:"Запрос и ответ, методы HTTP, JSON, промисы и async/await.",points:["fetch возвращает промис","response.json() тоже асинхронный","await — только внутри async"],formula:"const data = await response.json();", fullText:"<p><b>fetch</b> — это встроенная функция для отправки HTTP-запросов. Она возвращает <b>промис</b>, который разрешается объектом <code>Response</code>.</p><p><b>Методы HTTP:</b> <code>GET</code> — получить данные, <code>POST</code> — отправить, <code>PUT/PATCH</code> — обновить, <code>DELETE</code> — удалить.</p><p><b>JSON</b> — это текстовый формат данных. Ключи и строки в нём должны быть в двойных кавычках. <code>JSON.parse()</code> превращает строку в объект.</p><p><b>Промисы:</b> <code>fetch()</code> возвращает промис. <code>response.json()</code> тоже асинхронный. <code>await</code> можно использовать только внутри функции, помеченной <code>async</code>.</p>"},
+{date:"23.10.2026",title:"Обработка ошибок",desc:"fetch не считает 404 ошибкой; сетевые и HTTP-ошибки; шаблон запроса и POST.",points:["Проверка response.ok обязательна","try/catch для сетевых сбоев","disabled и «Загружаю…»"],formula:"if (!response.ok) throw new Error(response.status);", fullText:"<p><b>Важно:</b> <code>fetch</code> не отклоняет промис при кодах 404 или 500. Он считает ошибкой только <b>сетевой сбой</b>.</p><p>Поэтому после получения ответа <b>обязательно</b> проверяйте <code>response.ok</code>:</p><pre><code>const response = await fetch(url);\nif (!response.ok) {\n  throw new Error(`HTTP error: ${response.status}`);\n}</code></pre><p><b>try/catch</b> нужен для перехвата сетевых ошибок.</p><p><b>POST-запрос:</b> передавайте метод, заголовки и тело:</p><pre><code>fetch(url, {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify(data)\n});</code></pre>"},
+{date:"06.11.2026",title:"Компоненты интерфейса",desc:"Меню-бургер, модалка, слайдер и вкладки. Переиспользование и доступность.",points:["aria-expanded, aria-controls, aria-label","role=dialog, aria-modal, возврат фокуса","Всё с мышью работает и с клавиатуры"],formula:"клик → снять состояние → поставить на выбранный", fullText:"<p><b>Компонент</b> — это переиспользуемый блок интерфейса с разметкой, стилями и логикой.</p><p><b>Меню-бургер:</b> кнопка с <code>aria-expanded</code>, <code>aria-controls</code> и <code>aria-label</code>.</p><p><b>Модальное окно:</b> <code>role=\"dialog\"</code>, <code>aria-modal=\"true\"</code>, <code>aria-labelledby</code>. При открытии фокус переносится в окно. После закрытия фокус возвращается.</p><p><b>Слайдер:</b> лента слайдов сдвигается через <code>transform: translateX(-100%)</code>.</p><p><b>Главное правило:</b> всё, что открывается мышью, должно открываться и с клавиатуры.</p>"}
+];
+
+lectures.forEach((l,i)=>{
+const html = `
+<div class="lecture-card">
+  <div class="lecture-header">
+    <span class="lec-num">[${(i+1).toString().padStart(2,'0')}]</span>
+    <span class="lec-title">${l.title}</span>
+    <span class="lec-date">${l.date}</span>
+    <span class="lec-status">>_</span>
+  </div>
+  <div class="lecture-body">
+    <div class="lec-content">
+      <p>${l.desc}</p>
+      <div class="lec-formula">$ ${l.formula}</div>
+      <ul>${l.points.map(p=>`<li>${p}</li>`).join("")}</ul>
+      ${l.fullText}
+    </div>
+  </div>
+</div>`;
+$("#lectureList").insertAdjacentHTML('beforeend', html);
+});
+
+$$(".lecture-card").forEach(card=>{
+card.querySelector(".lecture-header").addEventListener("click",()=>{
+card.classList.toggle("open");
+});
+});
+
+/* SANDBOX */
+const fwTabs=$("#fwTabs"),codeOut=$("#codeOut"),demoCard=$("#demoCard");
+const variants=[{id:"primary",label:"--primary"},{id:"ghost",label:"--ghost"},{id:"danger",label:"--danger"},{id:"success",label:"--success"}];
+let currentVariant="primary";
+
+function buildCode(){
+const title=$("#titleInput").value||"Title";
+const radius=$("#radiusRange").value;
+const pad=$("#padRange").value;
+const hex=$("#hexInput").value;
+codeOut.innerHTML = `<span style="color:var(--dim);">// Компонент сгенерирован</span>\n`+
+`&lt;<span style="color:var(--cyan);">Card</span>\n`+
+`  variant=<span style="color:var(--amber);">"${currentVariant}"</span>\n`+
+`  title=<span style="color:var(--amber);">"${title}"</span>\n`+
+`  bg=<span style="color:var(--amber);">"${hex}"</span>\n`+
+`  radius=<span style="color:var(--lime);">{${radius}}</span>\n`+
+`  padding=<span style="color:var(--lime);">{${pad}}</span>\n`+
+`/&gt;`;
+}
+
+variants.forEach(v=>{
+const b=document.createElement("button");
+b.className="term-tab"+(v.id===currentVariant?" active":"");
+b.textContent=v.label;
+b.onclick=()=>{
+currentVariant=v.id;
+$$(".term-tab").forEach(t=>t.classList.toggle("active",t.textContent===v.label));
+updateDemo();
+};
+fwTabs.appendChild(b);
+});
+
+function updateDemo(){
+const title=$("#titleInput").value;
+const radius=$("#radiusRange").value;
+const pad=$("#padRange").value;
+const hex=$("#hexInput").value;
+const hasBadge=$("#badgeToggle").checked;
+
+$("#radiusText").textContent=radius;
+$("#radiusVal").textContent=radius+"px";
+$("#padText").textContent=pad;
+$("#padVal").textContent=pad+"px";
+
+demoCard.style.background=hex;
+demoCard.style.borderRadius=radius+"px";
+demoCard.style.padding=pad+"px";
+
+let borderCol="var(--line)";
+if(currentVariant==="primary") borderCol="var(--cyan)";
+if(currentVariant==="danger") borderCol="var(--red)";
+if(currentVariant==="success") borderCol="var(--green)";
+if(currentVariant==="ghost") borderCol="transparent";
+demoCard.style.borderColor=borderCol;
+
+let badgeHtml="";
+if(hasBadge){
+  let badgeCol=currentVariant==="primary"?"var(--cyan)":currentVariant==="danger"?"var(--red)":currentVariant==="success"?"var(--green)":"var(--muted)";
+  badgeHtml=`<div class="demo-badge" style="color:${badgeCol};border-color:${badgeCol};">${currentVariant}</div>`;
+}
+
+demoCard.innerHTML=`${badgeHtml}<h4>${title}</h4><p>Короткое описание карточки.</p>`;
+buildCode();
+}
+
+["titleInput","radiusRange","padRange","hexInput","badgeToggle"].forEach(id=>{
+const el=$("#"+id);
+el.addEventListener("input",updateDemo);
+});
+
+$("#copyCode").onclick=()=>{
+navigator.clipboard.writeText(codeOut.textContent).then(()=>showToast("Скопировано"));
+};
+updateDemo();
+
+/* FLOW */
+const flow=[
+{title:"DNS",sub:"имя → IP",text:"Браузер получает IP сервера.",code:"my-site.dev → 104.198.14.52"},
+{title:"Запрос",sub:"HTTP GET",text:"Отправка HTTP-запроса.",code:"GET / HTTP/1.1\nHost: my-site.dev"},
+{title:"Ответ",sub:"200 OK",text:"Сервер отдаёт HTML.",code:"200 OK\nContent-Type: text/html"},
+{title:"Рендеринг",sub:"DOM + CSSOM",text:"Построение и отрисовка.",code:"DOM + CSSOM → render → paint"},
+{title:"Данные",sub:"fetch/API",text:"Загрузка данных и обработка ошибок.",code:"const res = await fetch(url);\nif(!res.ok) throw Error(res.status);"}
+];
+const flowSteps=$("#flowSteps"),flowDetail=$("#flowDetail");
+function renderFlow(i){
+const f=flow[i];
+$$("#flowSteps .flow-step").forEach((b,idx)=>b.classList.toggle("active",idx===i));
+flowDetail.innerHTML=`<h3>${f.title} · ${f.sub}</h3><p>${f.text}</p><div class="flow-code">${f.code}</div>`;
+}
+flow.forEach((f,i)=>{
+const b=document.createElement("button");
+b.className="flow-step";b.type="button";
+b.innerHTML=`<span class="flow-num">[${i+1}]</span><span class="flow-title">${f.title}</span>`;
+b.addEventListener("click",()=>renderFlow(i));
+flowSteps.appendChild(b);
+});
+renderFlow(0);
+
+/* CAREER */
+const rungs=[
+{id:"intern",lvl:"L0",title:"Стажёр",short:"Учится на реальных задачах",expect:["Простые задачи под присмотром","Изучает инструменты команды","Задаёт вопросы"],salary:"20–50 тыс.",pos:10},
+{id:"junior",lvl:"L1",title:"Junior",short:"Решает типовые задачи",expect:["Задачи по чек-листу","Простые компоненты","Учится на ревью"],salary:"50–90 тыс.",pos:30},
+{id:"middle",lvl:"L2",title:"Middle",short:"Самостоятельно ведёт задачи",expect:["Разбивает задачу на шаги","API и состояния","Поддерживаемый код"],salary:"110–190 тыс.",pos:58},
+{id:"senior",lvl:"L3",title:"Senior",short:"Отвечает за качество",expect:["Архитектура компонентов","Видит риски","Менторит"],salary:"210–320 тыс.",pos:85}
+];
+const ladder=$("#ladder"),careerCard=$("#careerCard"),salaryMarker=$("#salaryMarker"),salaryValue=$("#salaryValue");
+function renderRung(i){
+const r=rungs[i];
+$$("#ladder .rung").forEach((b,idx)=>b.classList.toggle("active",idx===i));
+careerCard.innerHTML=`<h3>${r.title} <span style="color:var(--dim);font-size:0.8rem;font-family:var(--mono);">[${r.lvl}]</span></h3><p style="margin-top:5px;color:var(--muted);">${r.short}</p><ul>${r.expect.map(e=>`<li>${e}</li>`).join("")}</ul>`;
+salaryMarker.style.left=r.pos+"%";
+salaryValue.textContent=r.salary;
+}
+rungs.forEach((r,i)=>{
+const b=document.createElement("button");
+b.className="rung";b.type="button";
+b.innerHTML=`<span class="lvl">${r.lvl}</span><b>${r.title}</b><small>${r.short}</small>`;
+b.addEventListener("click",()=>renderRung(i));
+ladder.appendChild(b);
+});
+renderRung(1);
+
+/* PORTFOLIO */
+const ideas=[
+{title:"Дашборд привычек",desc:"Отметка прогресса, фильтры по неделям, статистика, localStorage.",stack:["HTML","CSS","JS"]},
+{title:"Поиск по GitHub",desc:"Профиль через fetch, проверка response.ok, состояния загрузки.",stack:["fetch","JSON"]},
+{title:"Доступное модальное окно",desc:"role=dialog, закрытие по Escape, возврат фокуса.",stack:["A11y","ARIA"]},
+{title:"Слайдер с клавиатурой",desc:"translate, кнопки с aria-label, стрелки.",stack:["JS","CSS"]},
+{title:"Вкладки",desc:"tablist, aria-selected, переключение стрелками.",stack:["ARIA","JS"]}
+];
+let ideaIdx=0;
+$("#newIdea").addEventListener("click",()=>{
+ideaIdx=(ideaIdx+1)%ideas.length;
+const it=ideas[ideaIdx];
+$("#ideaTitle").textContent=it.title;
+$("#ideaDesc").textContent=it.desc;
+$("#ideaStack").innerHTML=it.stack.map(s=>`<span class="tag">${s}</span>`).join("");
+showToast("Идея обновлена");
+});
+
+const checks=[
+["Семантика и доступность","Кнопки — кнопки, заголовки по уровням."],
+["Состояния загрузки и ошибки","Пользователь видит, что происходит."],
+["Адаптивность","Проверено на 360px."],
+["Клавиатура","Всё работает без мыши."],
+["README и демо","Понятно, что и как запустить."]
+];
+const portfolioChecklist=$("#portfolioChecklist");
+checks.forEach((c,i)=>{
+const row=document.createElement("label");
+row.className="check-item";
+row.innerHTML=`<span class="check-box">[ ]</span><div class="check-text"><b>${c[0]}</b><span>${c[1]}</span></div>`;
+row.querySelector(".check-box").dataset.checked="false";
+row.onclick=(e)=>{
+e.preventDefault();
+const box=row.querySelector(".check-box");
+const isDone=box.dataset.checked==="true";
+box.dataset.checked=!isDone;
+box.textContent=!isDone?"[x]":"[ ]";
+row.classList.toggle("done",!isDone);
+};
+portfolioChecklist.appendChild(row);
+});
+
+/* QUIZ */
+const quiz=[
+{q:"Что строит браузер из HTML?",o:["CSSOM","DOM","JSON","API"],a:1,e:"Парсер строит DOM."},
+{q:"Какие свойства лучше анимировать?",o:["width","transform и opacity","top","font-size"],a:1,e:"transform/opacity не вызывают reflow."},
+{q:"Что делает DNS?",o:["Шифрует","Имя → IP","Хранит HTML","POST"],a:1,e:"DNS превращает имя в IP."},
+{q:"Код 200?",o:["Ошибка","Не найдено","Успех","Редирект"],a:2,e:"200 OK — успех."},
+{q:"Что делает HTTPS?",o:["Ускоряет","Шифрует","Сжимает","Куки"],a:1,e:"HTTPS шифрует соединение."},
+{q:"Что возвращает fetch?",o:["Строку","Промис","Массив","Число"],a:1,e:"fetch возвращает промис."},
+{q:"Когда fetch отклоняет промис?",o:["При 404","При 500","При сети","Всегда"],a:2,e:"Только при сетевом сбое."},
+{q:"Как проверить HTTP-ошибку?",o:["status === 0","response.ok","json()","text()"],a:1,e:"response.ok — индикатор."},
+{q:"response.json()?",o:["Отправляет","Читает и парсит","Проверяет","Создаёт DOM"],a:1,e:"Читает тело и парсит JSON."},
+{q:"Где можно await?",o:["Везде","В async-функции","В цикле","В HTML"],a:1,e:"Только внутри async."},
+{q:"JSON.parse('{\"a\":1}')?",o:["Строку","Объект","Число","Ошибку"],a:1,e:"Вернёт объект."},
+{q:"Кавычки в JSON?",o:["Одинарные","Двойные","Любые"],a:1,e:"Только двойные."},
+{q:"aria-expanded?",o:["Скрывает","Открыто/закрыто","Связывает","Роль"],a:1,e:"Состояние открытости."},
+{q:"aria-controls?",o:["Связывает с элементом","Метка","Выбор","Роль"],a:0,e:"Указывает id управляемого."},
+{q:"Модалка?",o:["role=dialog","aria-expanded","role=tab","tab"],a:0,e:"role=dialog + aria-modal."},
+{q:"Фокус в модалке?",o:["Стоит","Переносится и возвращается","Исчезает","В адресную строку"],a:1,e:"Фокус внутрь, потом назад."},
+{q:"Паттерн интерактива?",o:["Найти → снять → поставить","Создать → удалить","Скрыть → показать","Загрузить → выйти"],a:0,e:"Классика."},
+{q:"Проверка мыши?",o:["Работает ли с клавиатуры","Есть ли в JSON","Использует ли POST","Без CSS"],a:0,e:"Обязательно тестировать."},
+{q:"Что делает JSON.stringify?",o:["Парсит строку","Превращает объект в строку","Отправляет запрос","Создаёт промис"],a:1,e:"JSON.stringify(obj) → строка."},
+{q:"Какой Content-Type при POST JSON?",o:["text/html","application/json","multipart/form-data","text/plain"],a:1,e:"application/json — стандарт."}
+];
+let qIndex=0,qScore=0,qAnswered=false;
+const quizCard=$("#quizCard"),quizNext=$("#quizNext"),quizBar=$("#quizBar"),quizCount=$("#quizCount"),quizScore=$("#quizScore");
+
+function renderAsciiBar(pct, len=20) {
+  const filled = Math.round((pct/100)*len);
+  return `[${'='.repeat(filled)}${'.'.repeat(len-filled)}]`;
+}
+
+function renderQuestion(){
+qAnswered=false;
+quizNext.disabled=true;
+const item=quiz[qIndex];
+quizCount.textContent=`Вопрос ${qIndex+1} / ${quiz.length}`;
+quizScore.textContent=`Верно: ${qScore}`;
+quizBar.textContent=renderAsciiBar((qIndex/quiz.length)*100);
+quizCard.innerHTML=`<div class="quiz-q">${item.q}</div><div class="quiz-options" id="quizOpts"></div><div class="quiz-explain" id="quizExplain"></div>`;
+const opts=quizCard.querySelector("#quizOpts");
+item.o.forEach((text,i)=>{
+const b=document.createElement("button");
+b.className="quiz-opt";b.type="button";
+b.innerHTML=`<span class="key">[${String.fromCharCode(65+i)}]</span><span>${text}</span>`;
+b.addEventListener("click",()=>{
+if(qAnswered)return;
+qAnswered=true;
+const btns=opts.querySelectorAll(".quiz-opt");
+btns.forEach((bt,idx)=>{
+bt.disabled=true;
+if(idx===item.a)bt.classList.add("correct");
+if(idx===i&&idx!==item.a)bt.classList.add("wrong");
+});
+if(i===item.a)qScore++;
+quizScore.textContent=`Верно: ${qScore}`;
+const ex=quizCard.querySelector("#quizExplain");
+ex.innerHTML=`<span style="color:var(--lime);font-family:var(--mono);">>_</span> ${item.e}`;
+ex.style.display="block";
+quizNext.disabled=false;
+});
+opts.appendChild(b);
+});
+}
+quizNext.addEventListener("click",()=>{
+if(qIndex<quiz.length-1){ qIndex++; renderQuestion(); }
+else{
+quizBar.textContent=renderAsciiBar(100);
+const pct=Math.round(qScore/quiz.length*100);
+let msg = pct>=90 ? "ОТЛИЧНО" : pct>=70 ? "ХОРОШО" : "НУЖНО ПОВТОРИТЬ";
+quizCard.innerHTML=`<div style="text-align:center;padding:40px 10px;">
+<div style="font-size:3rem;color:var(--cyan);font-weight:900;">${pct}%</div>
+<div style="font-size:1.2rem;margin:15px 0;color:#fff;font-weight:bold;">[ ${msg} ]</div>
+<div style="color:var(--muted);margin-bottom:30px;">Правильных: ${qScore} из ${quiz.length}.</div>
+<button class="btn btn-primary" id="quizAgain">./restart.sh</button>
+</div>`;
+quizNext.disabled=true;
+$("#quizAgain").addEventListener("click",()=>{ qIndex=0; qScore=0; renderQuestion(); });
+}
+});
+$("#quizRestart").addEventListener("click",()=>{ qIndex=0; qScore=0; renderQuestion(); });
+renderQuestion();
+
+/* PLAN */
+const plan=[
+{n:"1",title:"ФАЗА 1",sub:"Дни 1–30",tasks:[
+["Закрепить HTML и CSS",""],["Практика JavaScript",""],["Сделать 2 компонента",""],["Разобраться с Git",""],["Опубликовать сайт",""]
+]},
+{n:"2",title:"ФАЗА 2",sub:"Дни 31–60",tasks:[
+["fetch + API",""],["JSON: parse/stringify",""],["Модалка и слайдер",""],["Собрать проект с API",""],["Чек-лист клавиатуры",""]
+]},
+{n:"3",title:"ФАЗА 3",sub:"Дни 61–90",tasks:[
+["Довести 2 проекта",""],["Чек-лист доступности",""],["Рассказ о проектах",""],["Потренироваться на тестах",""],["Составить резюме",""]
+]}
+];
+const planGrid=$("#planGrid"),planBar=$("#planBar"),planPct=$("#planPct");
+const planState=JSON.parse(localStorage.getItem("webTermPlan")||"{}");
+
+function renderPlan(){
+planGrid.innerHTML="";
+let total=0,done=0;
+plan.forEach((p,pi)=>{
+let html = `<div class="plan-col"><h3>${p.title} // ${p.sub}</h3>`;
+p.tasks.forEach((t,ti)=>{
+total++;
+const id="p"+pi+"_"+ti;
+const isDone=!!planState[id];
+if(isDone)done++;
+html += `<div class="plan-task ${isDone?'done':''}" data-id="${id}">
+<span class="box">${isDone?'[x]':'[ ]'}</span>
+<span class="text">${t[0]}</span>
+</div>`;
+});
+html += `</div>`;
+planGrid.insertAdjacentHTML('beforeend', html);
+});
+
+planGrid.querySelectorAll('.plan-task').forEach(el=>{
+el.onclick=()=>{
+const id=el.dataset.id;
+const isDone=planState[id];
+planState[id]=!isDone;
+localStorage.setItem("webTermPlan",JSON.stringify(planState));
+renderPlan();
+};
+});
+
+const pct=total?Math.round(done/total*100):0;
+planPct.textContent=pct+"%";
+planBar.textContent=renderAsciiBar(pct);
+}
+renderPlan();
+
+$("#planReset").onclick=()=>{
+localStorage.removeItem("webTermPlan");
+window.location.reload();
+};
+
+/* --- ЭКСПОРТ ПРОГРЕССА В TXT --- */
+function buildPlanTxt(){
+  const lines = [];
+  lines.push("WEB ATLAS · План 90 дней до Junior");
+  lines.push("Экспорт прогресса: " + new Date().toLocaleString("ru-RU"));
+  lines.push("=".repeat(48));
+  lines.push("");
+
+  let totalAll = 0, doneAll = 0;
+
+  plan.forEach((p, pi) => {
+    let total = 0, done = 0;
+    const taskLines = [];
+
+    p.tasks.forEach((t, ti) => {
+      const id = "p" + pi + "_" + ti;
+      const isDone = !!planState[id];
+      total++; totalAll++;
+      if (isDone) { done++; doneAll++; }
+      taskLines.push(`  [${isDone ? "x" : " "}] ${t[0]}`);
+    });
+
+    const pct = total ? Math.round(done / total * 100) : 0;
+    lines.push(`${p.title} // ${p.sub}  —  ${done}/${total} (${pct}%)`);
+    lines.push(...taskLines);
+    lines.push("");
+  });
+
+  const pctAll = totalAll ? Math.round(doneAll / totalAll * 100) : 0;
+  lines.push("=".repeat(48));
+  lines.push(`ИТОГО: ${doneAll}/${totalAll} задач выполнено (${pctAll}%)`);
+
+  return lines.join("\n");
+}
+
+$("#planExport").onclick = () => {
+  const txt = buildPlanTxt();
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `plan-progress-${stamp}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Прогресс скачан в .txt");
+};
+})();
+</script>
+</body>
+</html>
